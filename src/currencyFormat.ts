@@ -131,6 +131,22 @@ export default class CurrencyFormat {
   }
 
   stripCurrency(str: string, negative: boolean): string {
+    if (this.options.currencyDisplay === CurrencyDisplay.name) {
+      // The currency name can depend on both the amount and its visible fraction digits.
+      const number = this.normalizeDigits(str).match(/\d.*\d|\d/)?.[0]
+      if (number) {
+        const digits = this.stripGroupingSeparator(number)
+        const [integer, fraction = ''] = this.decimalSymbol ? digits.split(this.decimalSymbol) : [digits]
+        const value = Number(`${integer}.${fraction}`)
+        const formatted = this.format(negative ? -value : value, {
+          minimumFractionDigits: Math.min(fraction.length, 20),
+          useGrouping: number !== digits
+        })
+        if (this.normalizeDigits(formatted) === this.normalizeDigits(str)) {
+          return number
+        }
+      }
+    }
     return str.replace(negative ? this.negativePrefix : this.prefix, '').replace(negative ? this.negativeSuffix : this.suffix, '')
   }
 
