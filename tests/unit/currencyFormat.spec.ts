@@ -41,6 +41,24 @@ describe('CurrencyFormat', () => {
   })
 
   describe('parse', () => {
+    it.each([
+      ['fr-FR', 'EUR', 5],
+      ['en-US', 'USD', 1],
+      ['pl-PL', 'PLN', 2],
+      ['pl-PL', 'PLN', -5],
+      ['ru-RU', 'RUB', 21],
+      ['ru-RU', 'RUB', 1234.5]
+    ] as const)('should parse the localized currency name for %s %s %s', (locale, currency, value) => {
+      const format = new CurrencyFormat({ locale, currency, currencyDisplay: CurrencyDisplay.name })
+      expect(format.parse(format.format(value, { minimumFractionDigits: 0 }))).toBe(value)
+      expect(format.parse(format.format(value))).toBe(value)
+    })
+
+    it('should reject a different currency name', () => {
+      const format = new CurrencyFormat({ locale: 'en-US', currency: 'USD', currencyDisplay: CurrencyDisplay.name })
+      expect(format.parse('5 euros')).toBeNull()
+    })
+
     it('should return null if the value is empty', () => {
       expect(new CurrencyFormat({ locale: 'en', currency: 'EUR' }).parse(null)).toBeNull()
       expect(new CurrencyFormat({ locale: 'en', currency: 'EUR' }).parse('')).toBeNull()
